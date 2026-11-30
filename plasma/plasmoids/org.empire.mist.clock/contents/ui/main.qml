@@ -1,16 +1,15 @@
 /*
-    Empire Clock — time over date at the bottom of the vertical bar:
+    Empire Clock — one line near the right end of the top bar:
 
-        1:38
-        10/31
+        10/31 · 1:38
 
     Click for the KDE calendar.
 
     Why not the native Digital Clock: in 12-hour mode it always appends the
-    locale's AM/PM suffix ("1:38 PM"), which does not fit a narrow vertical
-    bar and is not the requested look. The calendar is KDE's own MonthView
-    (the one inside the Digital Clock popup), opened in a Plasma dialog next
-    to the clock. In a horizontal panel it falls back to one line.
+    locale's AM/PM suffix ("1:38 PM"), which is not the requested look. The
+    calendar is KDE's own MonthView (the one inside the Digital Clock popup),
+    opened in a Plasma dialog under the clock. If the bar is moved to a side
+    edge it switches to time over date.
 */
 import QtQuick
 import QtQuick.Layouts
@@ -31,9 +30,9 @@ PlasmoidItem {
 
     preferredRepresentation: fullRepresentation
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
-    // In a vertical bar, take the full bar width like the native task manager
-    // does (no panel margins), so everything lines up with the app icons.
-    Plasmoid.constraintHints: Plasmoid.formFactor === PlasmaCore.Types.Vertical ? Plasmoid.CanFillArea : 0
+    // Take the full bar thickness like the native task manager does (no panel
+    // margins), so the hover highlight lines up with the app icons'.
+    Plasmoid.constraintHints: Plasmoid.CanFillArea
 
     toolTipMainText: now.toLocaleDateString(locale, Locale.LongFormat)
 
@@ -65,11 +64,12 @@ PlasmoidItem {
     fullRepresentation: MouseArea {
         id: area
 
-        // Vertical: full bar width (32px bar → 32px). Horizontal: panel thickness
-        // minus the Breeze panel margins (30px bar → 22px tall).
+        // Full bar thickness (32px bar → 32px): height in a top bar, width in a side one.
         readonly property int thickness: Math.max(16, Math.round(root.vertical ? root.width : root.height))
-        readonly property int wantedSize: Math.round(thickness * (root.vertical ? Plasmoid.configuration.fontScale : 0.6))
-        // In a narrow vertical bar, shrink the text if the longer line would not fit.
+        // 32px top bar → 13px text (fontScale 0.42). In a side bar the text is
+        // capped at 0.34 of the width and shrinks if the longer line would not fit.
+        readonly property int wantedSize: Math.round(thickness * (root.vertical
+            ? Math.min(0.34, Plasmoid.configuration.fontScale) : Plasmoid.configuration.fontScale))
         // (3% safety margin: glyph widths do not scale perfectly with the size.)
         readonly property int textSize: root.vertical && widest.width > thickness - 4
             ? Math.max(8, Math.floor(wantedSize * (thickness - 4) / widest.width * 0.97))
@@ -97,13 +97,14 @@ PlasmoidItem {
 
         Rectangle {
             anchors.fill: parent
+            anchors.margins: 2
             radius: 5
             visible: area.containsMouse || calendar.shown
             color: calendar.shown ? Kirigami.Theme.highlightColor
                                   : Qt.tint(Kirigami.Theme.backgroundColor, Qt.alpha(Kirigami.Theme.highlightColor, 0.55))
         }
 
-        // Vertical: time over date. Horizontal: "10/31 · 1:38" on one line.
+        // Top bar: "10/31 · 1:38" on one line. Side bar: time over date.
         Grid {
             id: content
             anchors.centerIn: parent

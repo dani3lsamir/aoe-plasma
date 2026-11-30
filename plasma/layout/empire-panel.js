@@ -1,9 +1,9 @@
-// Empire Mist — vertical bar on the left, built with the Plasma 6 Desktop
+// Empire Mist — horizontal bar along the top, built with the Plasma 6 Desktop
 // Scripting API. install.sh fills the @PLACEHOLDERS@ and runs this through
 // org.kde.PlasmaShell.evaluateScript. Only panels are touched: desktop
 // containments (and therefore the wallpaper) are left alone.
 //
-// Top → bottom:
+// Left → right:
 //   Arch menu · I II III · apps · (space) · tray · keyboard · network · volume
 //   · battery · clock · notifications · power
 
@@ -88,8 +88,8 @@ if (REPLACE_PANELS) {
 }
 
 const panel = new Panel();
-panel.location = "left";
-panel.height = THICKNESS;   // for a vertical panel "height" is its thickness (width)
+panel.location = "top";
+panel.height = THICKNESS;   // the panel's thickness: 32px → 24px app icons
 panel.hiding = "none";
 panel.alignment = "center";
 panel.floating = false;
@@ -97,16 +97,16 @@ panel.lengthMode = "fill";
 try { panel.opacity = "opaque"; } catch (e) {}   // Plasma >= 6.1; install.sh also writes it to plasmashellrc
 try { panel.floatingApplets = false; } catch (e) {}
 
-// ── top ─────────────────────────────────────────────────────────────────
+// ── left ────────────────────────────────────────────────────────────────
 add(panel, "org.kde.plasma.kickoff", { icon: KICKOFF_ICON });
 add(panel, "org.empire.mist.ages");
 // Native task manager: original app icons, running/active indicators, badges.
 add(panel, "org.kde.plasma.icontasks", { launchers: LAUNCHERS });
 
-// ── flexible space pushes the rest to the bottom ─────────────────────────
+// ── flexible space pushes the rest to the right ──────────────────────────
 add(panel, "org.kde.plasma.panelspacer", { expanding: true });
 
-// ── bottom ──────────────────────────────────────────────────────────────
+// ── right ───────────────────────────────────────────────────────────────
 const tray = add(panel, "org.kde.plasma.systemtray");
 add(panel, "org.kde.plasma.keyboardlayout");
 add(panel, "org.kde.plasma.networkmanagement");

@@ -32,8 +32,8 @@ Usage: ./install.sh [options]
   --no-panel         Do not create the bar (colors, KWin, Konsole, prompt only).
   --no-shell         Do not add the prompt to any shell.
   --no-desktops      Do not change the number/names of virtual desktops.
-  --thickness PX     Width of the vertical bar in pixels, 30–64 (default: $THICKNESS).
-                     App icons are the width minus 8px: 32 → 24px icons.
+  --thickness PX     Height of the top bar in pixels, 30–64 (default: $THICKNESS).
+                     App icons are the height minus 8px: 32 → 24px icons.
   -h, --help         This help.
 
 Keyboard layouts are never touched: the indicator shows whatever your
@@ -160,7 +160,7 @@ info "KWin: blur, background contrast, translucency, wobbly and magic lamp effec
 info "Konsole profile 'Empire Mist' as default (font: $MONO_FONT, no transparency)"
 info "Wallpaper: untouched"
 if [[ $DO_PANEL == 1 ]]; then
-    say "  Vertical bar on the left (${THICKNESS}px wide, opaque, not floating), top → bottom:"
+    say "  Bar along the top (${THICKNESS}px tall, opaque, not floating), left → right:"
     info "Arch menu · I II III · apps (original icons) · … · tray · keyboard · network · volume$([[ $HAS_BATTERY == 1 ]] && echo ' · battery') · clock · notifications · power"
     if [[ $REPLACE_PANELS == 1 && $PANEL_COUNT -gt 0 ]]; then
         info "Removes your $PANEL_COUNT current panel(s), dock included (asked separately, backed up)"
@@ -355,7 +355,7 @@ for s in "${SHELLS[@]}"; do
     ok "Prompt added to $rc (opens in new terminals)"
 done
 
-# ── Vertical bar ─────────────────────────────────────────────────────────
+# ── Top bar ──────────────────────────────────────────────────────────────
 PANEL_ID=""
 if [[ $DO_PANEL == 1 ]]; then
     step "Building the bar"
@@ -444,8 +444,8 @@ EOF
     RESULT=$(plasma_eval "$VERIFY" || true)
     rm -f "$VERIFY"
     get() { grep -o "^$1=.*" <<< "$RESULT" | cut -d= -f2-; }
-    check "bar is on the left" test "$(get LOCATION)" = left
-    check "bar is ${THICKNESS}px wide" test "$(get HEIGHT)" = "$THICKNESS"
+    check "bar is at the top" test "$(get LOCATION)" = top
+    check "bar is ${THICKNESS}px tall" test "$(get HEIGHT)" = "$THICKNESS"
     if [[ -n $(get OPACITY) && $(get OPACITY) != undefined ]]; then
         check "bar is opaque" test "$(get OPACITY)" = opaque
     else

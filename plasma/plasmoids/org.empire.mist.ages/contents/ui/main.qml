@@ -28,9 +28,9 @@ PlasmoidItem {
 
     preferredRepresentation: fullRepresentation
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
-    // In a vertical bar, take the full bar width like the native task manager
-    // does (no panel margins), so everything lines up with the app icons.
-    Plasmoid.constraintHints: Plasmoid.formFactor === PlasmaCore.Types.Vertical ? Plasmoid.CanFillArea : 0
+    // Take the full bar thickness like the native task manager does (no panel
+    // margins), so the capsules line up with the app icons' highlights.
+    Plasmoid.constraintHints: Plasmoid.CanFillArea
 
     TaskManager.VirtualDesktopInfo {
         id: desktopInfo
@@ -74,11 +74,13 @@ PlasmoidItem {
         id: area
 
         readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
-        // Vertical: the full bar width (32px bar → 32px). Horizontal: the panel
-        // thickness minus the Breeze panel margins (30px bar → 22px tall).
+        // The full bar thickness (32px bar → 32px): height in a top bar, width in a side one.
         readonly property int thickness: Math.max(16, Math.round(vertical ? root.width : root.height))
-        readonly property int capsuleLength: vertical ? Math.round(thickness * 0.66) : thickness
-        readonly property int numeralSize: Math.round((vertical ? thickness * 0.34 : thickness * 0.55))
+        // Capsule size across the bar: the task manager leaves ~2px at each edge.
+        readonly property int capsuleCross: vertical ? thickness : thickness - 4
+        readonly property int capsuleLength: Math.round(thickness * (vertical ? 0.66 : 0.9))
+        // Top bar: 13px numerals in a 32px bar. Side bar: 11px, so III fits the width.
+        readonly property int numeralSize: Math.round(thickness * (vertical ? 0.34 : 0.42))
         property int wheelDelta: 0
 
         Layout.minimumWidth: vertical ? 0 : grid.implicitWidth
@@ -99,7 +101,7 @@ PlasmoidItem {
             }
         }
 
-        // I II III side by side in a horizontal bar, stacked in a vertical one.
+        // I II III side by side in the top bar (stacked if the bar is moved to a side).
         Grid {
             id: grid
             anchors.centerIn: parent
@@ -115,8 +117,8 @@ PlasmoidItem {
                     required property int index
                     readonly property bool isCurrent: index === root.currentIndex
 
-                    width: area.vertical ? area.thickness : Math.max(area.thickness + 6, label.implicitWidth + 16)
-                    height: area.capsuleLength
+                    width: area.vertical ? area.capsuleCross : Math.max(area.capsuleLength, label.implicitWidth + 14)
+                    height: area.vertical ? area.capsuleLength : area.capsuleCross
                     mainText: desktopInfo.desktopNames[index] ?? ""
                     // Tooltip only when KWin has a real name (e.g. "Feudal Age") for this desktop.
                     active: mainText.length > 0 && mainText !== label.text

@@ -21,9 +21,9 @@ PlasmoidItem {
 
     preferredRepresentation: fullRepresentation
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
-    // In a vertical bar, take the full bar width like the native task manager
-    // does (no panel margins), so everything lines up with the app icons.
-    Plasmoid.constraintHints: Plasmoid.formFactor === PlasmaCore.Types.Vertical ? Plasmoid.CanFillArea : 0
+    // Take the full bar thickness like the native task manager does (no panel
+    // margins), so the hover highlight lines up with the app icons'.
+    Plasmoid.constraintHints: Plasmoid.CanFillArea
     toolTipMainText: i18n("Power")
 
     Sessions.SessionManagement {
@@ -33,10 +33,16 @@ PlasmoidItem {
     PlasmaExtras.Menu {
         id: menu
 
-        // Left vertical bar: open to the right of the icon; top bar: open below it.
-        placement: Plasmoid.formFactor === PlasmaCore.Types.Vertical
-            ? PlasmaExtras.Menu.RightPosedBottomAlignedPopup
-            : PlasmaExtras.Menu.BottomPosedRightAlignedPopup
+        // Top bar: open below the icon, right-aligned so it stays on screen.
+        // (Follows the bar if it is moved to another edge.)
+        placement: {
+            switch (Plasmoid.location) {
+            case PlasmaCore.Types.BottomEdge: return PlasmaExtras.Menu.TopPosedRightAlignedPopup;
+            case PlasmaCore.Types.LeftEdge: return PlasmaExtras.Menu.RightPosedBottomAlignedPopup;
+            case PlasmaCore.Types.RightEdge: return PlasmaExtras.Menu.LeftPosedBottomAlignedPopup;
+            default: return PlasmaExtras.Menu.BottomPosedRightAlignedPopup;
+            }
+        }
 
         PlasmaExtras.MenuItem {
             text: i18n("Lock")
@@ -77,10 +83,9 @@ PlasmoidItem {
         id: button
 
         readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
-        // Vertical: full bar width (32px bar → 20px icon, like the tray icons).
-        // Horizontal: panel thickness minus the Breeze panel margins.
-        readonly property int iconSize: Math.max(14, Math.round(vertical ? root.width * 0.62 : root.height * 0.82))
-        readonly property int length: iconSize + 14
+        // Full bar thickness (32px bar → 20px icon, like the tray icons).
+        readonly property int iconSize: Math.max(14, Math.round((vertical ? root.width : root.height) * 0.62))
+        readonly property int length: iconSize + 12
 
         Layout.minimumWidth: vertical ? 0 : length
         Layout.preferredWidth: vertical ? -1 : length
@@ -99,9 +104,8 @@ PlasmoidItem {
         }
 
         Rectangle {
-            anchors.centerIn: parent
-            width: parent.width
-            height: parent.height
+            anchors.fill: parent
+            anchors.margins: 2
             radius: 5
             visible: button.containsMouse || menu.status === PlasmaExtras.Menu.Open
             color: Qt.tint(Kirigami.Theme.backgroundColor, Qt.alpha(Kirigami.Theme.highlightColor, 0.55))

@@ -1,7 +1,7 @@
 /*
     The KDE calendar (PlasmaCalendar.MonthView, the same component as in the
     Digital Clock popup) in a solid Plasma dialog placed next to the clock
-    (to the right of a left vertical bar). Created on first use only.
+    (under it in the top bar). Created on first use only.
 */
 import QtQuick
 
