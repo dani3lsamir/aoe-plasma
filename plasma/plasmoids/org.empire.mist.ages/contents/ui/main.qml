@@ -74,13 +74,13 @@ PlasmoidItem {
         id: area
 
         readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
-        // The full bar thickness (32px bar → 32px): height in a top bar, width in a side one.
+        // The full bar thickness (26px bar → 26px): height in a top bar, width in a side one.
         readonly property int thickness: Math.max(16, Math.round(vertical ? root.width : root.height))
         // Capsule size across the bar: the task manager leaves ~2px at each edge.
         readonly property int capsuleCross: vertical ? thickness : thickness - 4
         readonly property int capsuleLength: Math.round(thickness * (vertical ? 0.66 : 0.9))
-        // Top bar: 13px numerals in a 32px bar. Side bar: 11px, so III fits the width.
-        readonly property int numeralSize: Math.round(thickness * (vertical ? 0.34 : 0.42))
+        // Top bar: 12px numerals in a 26px bar. Side bar: 0.34 of the width, so III fits.
+        readonly property int numeralSize: Math.round(thickness * (vertical ? 0.34 : 0.46))
         property int wheelDelta: 0
 
         Layout.minimumWidth: vertical ? 0 : grid.implicitWidth

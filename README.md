@@ -3,11 +3,13 @@
 Dotfiles minimalistas para **CachyOS + KDE Plasma 6**, pensados para un PC de juego (Age of Empires II: DE, Steam, OBS).
 Una sola barra horizontal arriba, fina y opaca, con colores sacados del wallpaper del bosque con niebla, y nada que consuma CPU en segundo plano.
 
-![Vista previa sobre el wallpaper (todavía muestra la barra vertical anterior)](docs/preview.jpg)
+![Vista previa: barra arriba sobre el wallpaper](docs/preview-top.jpg)
 
-![Vista previa con el calendario y el menú de apagado abiertos](docs/preview-popups.jpg)
+![La barra a tamaño doble](docs/bar-top.png)
 
-> **Sobre las imágenes:** son una **maqueta renderizada** (HTML + tu wallpaper) con las medidas y colores reales del tema.
+![Vista previa con el calendario y el menú de apagado abiertos (en la realidad se abre uno cada vez)](docs/preview-top-popups.jpg)
+
+> **Sobre las imágenes:** son una **maqueta renderizada** (HTML + tu wallpaper; los iconos de apps son aproximados) con las medidas y colores reales del tema.
 > No son una captura de Plasma: este repositorio se escribió y probó en un contenedor sin escritorio KDE.
 > Mira [Estado de verificación](#estado-de-verificación) para saber qué está probado y qué tienes que comprobar tú.
 
@@ -15,17 +17,16 @@ Una sola barra horizontal arriba, fina y opaca, con colores sacados del wallpape
 
 ## Qué hace
 
-Barra horizontal de 32 px en el borde superior, con iconos de apps de 24 px como en Windows. De izquierda a derecha:
+Barra horizontal de 26 px en el borde superior, con iconos de apps de 18 px y la hora en el centro de la pantalla. De izquierda a derecha:
 
 | Zona | Contenido | Componente |
 |---|---|---|
 | Izquierda | Logo de Arch (azul niebla) → lanzador de apps | Kickoff nativo con icono propio |
 | | `I` `II` `III` en fila (Dark / Feudal / Castle Age) | **Empire Ages** (QML propio) |
 | | Apps ancladas y abiertas, con **su icono original** | Gestor de tareas nativo de Plasma |
-| Medio | Espacio libre | Espaciador nativo |
+| Centro | Día y hora en inglés, centrados en la pantalla (`Tue Dec 1 · 1:38`), clic → calendario | **Empire Clock** (QML propio) |
 | Derecha | Bandeja: Steam, Discord, Bluetooth, Dropbox, Nextcloud… | Bandeja del sistema nativa |
 | | Teclado · Wi-Fi/red · Volumen · Batería (solo si hay) | Applets nativos de Plasma |
-| | Fecha y hora en una línea (`10/31 · 1:38`), clic → calendario | **Empire Clock** (QML propio) |
 | | Notificaciones | Applet nativo de Plasma |
 | | ⏻ en el extremo derecho → Bloquear, Suspender, Cerrar sesión, Reiniciar, Apagar | **Empire Power** (QML propio) |
 
@@ -103,7 +104,7 @@ Opciones:
 --no-panel       solo tema, KWin, Konsole y prompt
 --no-shell       no tocar bash/zsh/fish
 --no-desktops    no cambiar número/nombres de escritorios
---thickness 32   alto de la barra en px (30–64); los iconos de apps miden el alto − 8 px
+--thickness 26   alto de la barra en px (24–64); los iconos de apps miden el alto − 8 px
 ```
 
 ### Restaurar
@@ -133,7 +134,7 @@ La prioridad es usar componentes nativos. Solo hay QML propio donde Plasma no of
 | Widget | Por qué no basta el nativo | Coste en ejecución |
 |---|---|---|
 | **Empire Ages** | El *Paginador* dibuja escritorios en miniatura con contornos de ventanas. No tiene un modo "solo números romanos con cápsula y subrayado". | Señales de KWin vía `libtaskmanager`. Al hacer clic, una llamada D-Bus asíncrona. Sin temporizadores. |
-| **Empire Clock** | En formato de 12 horas, el *Reloj digital* siempre añade "AM/PM" (`1:38 PM`), que no es el aspecto pedido (`10/31 · 1:38`). | Un tic por minuto, del mismo origen que el reloj nativo (`org.kde.plasma.clock` en Plasma ≥ 6.6; motor `time` en versiones anteriores). El calendario es el `MonthView` de KDE y se crea al abrirlo por primera vez. |
+| **Empire Clock** | En formato de 12 horas, el *Reloj digital* siempre añade "AM/PM" (`1:38 PM`), que no es el aspecto pedido (`Tue Dec 1 · 1:38`). Además, un reloj nativo entre dos espaciadores se centra entre los grupos de widgets, no en la pantalla: se mueve cada vez que abres una app. Empire Clock ocupa todo el hueco central y dibuja la hora en el centro exacto de la pantalla. | Un tic por minuto, del mismo origen que el reloj nativo (`org.kde.plasma.clock` en Plasma ≥ 6.6; motor `time` en versiones anteriores). El calendario es el `MonthView` de KDE y se crea al abrirlo por primera vez. |
 | **Empire Power** | *Bloquear/Cerrar sesión* pone un icono por acción. | `SessionManagement` de Plasma. Reiniciar y apagar muestran la confirmación nativa. |
 
 Todo lo demás es nativo: el lanzador, las apps (con su indicador de app abierta y activa, y los avisos de notificación), la bandeja, el teclado, la red, el volumen, la batería y las notificaciones.
@@ -186,15 +187,16 @@ Los colores de Konsole están en `config/konsole/EmpireMist.colorscheme`. Los de
 
 **Tamaños:**
 
-- **Alto de la barra:** `./install.sh --thickness 36`, o *clic derecho en la barra → Mostrar configuración del panel → Altura*. El gestor de tareas de Plasma no tiene ajuste de tamaño de icono: cada icono de app mide el alto de la barra menos 8 px (30 → 22 px, 32 → 24 px, 36 → 28 px, 44 → 36 px). Los números romanos, el reloj y el apagado se escalan con el alto. Si mueves la barra a un lateral, los widgets se colocan en vertical solos (números apilados, hora sobre fecha).
+- **Alto de la barra:** `./install.sh --thickness 36`, o *clic derecho en la barra → Mostrar configuración del panel → Altura*. El gestor de tareas de Plasma no tiene ajuste de tamaño de icono: cada icono de app mide el alto de la barra menos 8 px (24 → 16 px, 26 → 18 px, 32 → 24 px, 36 → 28 px). Los números romanos, el reloj y el apagado se escalan con el alto. Si mueves la barra a un lateral, los widgets se colocan en vertical solos (números apilados, hora sobre fecha).
 - **Ajustes guardados por widget** en `~/.config/plasma-org.kde.plasma.desktop-appletsrc` (se aplican al reiniciar Plasma: `systemctl --user restart plasma-plasmashell`):
 
 | Widget | Clave | Por defecto | Qué hace |
 |---|---|---|---|
-| Empire Clock | `dateFormat` | `M/d` | Formato de la fecha: `M/d` da `10/31`, `d/M` da `31/10` |
+| Empire Clock | `dateFormat` | `ddd MMM d` | Formato del día: `ddd MMM d` da `Tue Dec 1`, `dddd d` da `Tuesday 1` |
+| Empire Clock | `localeName` | `en_US` | Idioma de días y meses (vacío = idioma del sistema) |
 | Empire Clock | `twentyFourHour` | `false` | Formato de 24 horas |
-| Empire Clock | `showAmPm` | `false` | Añade `A` o `P` a la hora (`1:38 P`) |
-| Empire Clock | `fontScale` | `0.42` | Tamaño del texto respecto al alto de la barra (13 px en 32 px) |
+| Empire Clock | `showAmPm` | `false` | Añade `AM` o `PM` a la hora (`1:38 PM`) |
+| Empire Clock | `fontScale` | `0.46` | Tamaño del texto respecto al alto de la barra (12 px en 26 px) |
 | Empire Ages | `fontFamily` | `serif` | Fuente de los números romanos (vacío = fuente de Plasma) |
 
 ---
@@ -213,9 +215,9 @@ Los colores de Konsole están en `config/konsole/EmpireMist.colorscheme`. Los de
 **Comprobado aquí** (contenedor Linux sin escritorio, con las herramientas KDE simuladas):
 
 - `shellcheck` sin avisos en `install.sh`, `restore.sh`, `lib/common.sh` y el prompt de bash.
-- Los widgets propios se probaron en un motor Qt 6.9 real con la barra **vertical** anterior (30–44 px, 26/26 comprobaciones). La versión horizontal de arriba **aún no se ha vuelto a probar así**: los widgets usan el mismo código con las medidas de la barra horizontal (cápsulas y resaltado a todo el alto, como el gestor de tareas; texto de 13 px en 32 px; menú de apagado y calendario abiertos hacia abajo).
+- Los widgets propios se probaron en un motor Qt 6.9 real con la barra **vertical** anterior (30–44 px, 26/26 comprobaciones). La versión horizontal de arriba **aún no se ha vuelto a probar así**: los widgets usan el mismo código con las medidas de la barra horizontal (barra de 26 px; cápsulas y resaltado a todo el alto, como el gestor de tareas; texto de 12 px; hora centrada en la pantalla; menú de apagado y calendario abiertos hacia abajo).
 - En Plasma 6.0–6.5 el reloj usa la fuente de hora anterior y funciona.
-- El script de la barra crea el panel arriba, opaco, sin flotar, con los widgets en este orden: Arch · I II III · apps · espacio · bandeja · teclado · red · volumen · (batería) · reloj · notificaciones · apagado.
+- El script de la barra crea el panel arriba, opaco, sin flotar, con los widgets en este orden: Arch · I II III · apps · reloj (centrado) · bandeja · teclado · red · volumen · (batería) · notificaciones · apagado.
 - Ciclo completo *instalar → reinstalar → restaurar* en un HOME temporal con herramientas KDE simuladas:
   - el wallpaper no se toca y el teclado tampoco;
   - los escritorios pasan de 4 a 3 y vuelven a 4 con sus nombres;
@@ -232,7 +234,7 @@ Los colores de Konsole están en `config/konsole/EmpireMist.colorscheme`. Los de
 - [ ] Las apps muestran su icono original; la activa se distingue; anclar y desanclar funciona.
 - [ ] La bandeja muestra Steam, Discord y similares cuando están abiertos.
 - [ ] Teclado, Wi-Fi, volumen y batería (si hay) funcionan.
-- [ ] El reloj muestra hora y fecha; el clic abre el calendario, y `Esc` lo cierra.
+- [ ] El reloj está en el centro de la pantalla y muestra el día en inglés y la hora (no se mueve al abrir apps); el clic abre el calendario, y `Esc` lo cierra.
 - [ ] ⏻ está en el extremo derecho y bloquea, cierra sesión, reinicia y apaga (con confirmación).
 - [ ] No hay iconos cortados ni desalineados.
 - [ ] Steam, AoE II: DE y OBS (captura de pantalla y de juego) funcionan igual que antes.

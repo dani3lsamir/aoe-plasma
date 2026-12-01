@@ -17,7 +17,7 @@ DO_PANEL=1
 REPLACE_PANELS=1
 DO_SHELL=1
 DO_DESKTOPS=1
-THICKNESS=32
+THICKNESS=26
 AGE_NAMES=("Dark Age" "Feudal Age" "Castle Age")
 
 usage() {
@@ -32,8 +32,8 @@ Usage: ./install.sh [options]
   --no-panel         Do not create the bar (colors, KWin, Konsole, prompt only).
   --no-shell         Do not add the prompt to any shell.
   --no-desktops      Do not change the number/names of virtual desktops.
-  --thickness PX     Height of the top bar in pixels, 30–64 (default: $THICKNESS).
-                     App icons are the height minus 8px: 32 → 24px icons.
+  --thickness PX     Height of the top bar in pixels, 24–64 (default: $THICKNESS).
+                     App icons are the height minus 8px: 26 → 18px icons.
   -h, --help         This help.
 
 Keyboard layouts are never touched: the indicator shows whatever your
@@ -55,8 +55,8 @@ while (( $# )); do
     esac
     shift
 done
-if ! [[ $THICKNESS =~ ^[0-9]+$ ]] || (( THICKNESS < 30 || THICKNESS > 64 )); then
-    die "--thickness must be 30–64"
+if ! [[ $THICKNESS =~ ^[0-9]+$ ]] || (( THICKNESS < 24 || THICKNESS > 64 )); then
+    die "--thickness must be 24–64"
 fi
 
 # ════════════════════════════════════════════════════════════════════════
@@ -161,7 +161,7 @@ info "Konsole profile 'Empire Mist' as default (font: $MONO_FONT, no transparenc
 info "Wallpaper: untouched"
 if [[ $DO_PANEL == 1 ]]; then
     say "  Bar along the top (${THICKNESS}px tall, opaque, not floating), left → right:"
-    info "Arch menu · I II III · apps (original icons) · … · tray · keyboard · network · volume$([[ $HAS_BATTERY == 1 ]] && echo ' · battery') · clock · notifications · power"
+    info "Arch menu · I II III · apps (original icons) · clock centered (Tue Dec 1 · 1:38) · tray · keyboard · network · volume$([[ $HAS_BATTERY == 1 ]] && echo ' · battery') · notifications · power"
     if [[ $REPLACE_PANELS == 1 && $PANEL_COUNT -gt 0 ]]; then
         info "Removes your $PANEL_COUNT current panel(s), dock included (asked separately, backed up)"
     fi
@@ -453,10 +453,10 @@ EOF
     fi
     check "bar is not floating" test "$(get FLOATING)" = false
     WIDGETS=$(get WIDGETS)
-    EXPECTED="org.kde.plasma.kickoff,org.empire.mist.ages,org.kde.plasma.icontasks,org.kde.plasma.panelspacer,org.kde.plasma.systemtray,org.kde.plasma.keyboardlayout,org.kde.plasma.networkmanagement,org.kde.plasma.volume"
+    EXPECTED="org.kde.plasma.kickoff,org.empire.mist.ages,org.kde.plasma.icontasks,org.empire.mist.clock,org.kde.plasma.systemtray,org.kde.plasma.keyboardlayout,org.kde.plasma.networkmanagement,org.kde.plasma.volume"
     [[ $HAS_BATTERY == 1 ]] && EXPECTED+=",org.kde.plasma.battery"
-    EXPECTED+=",org.empire.mist.clock,org.kde.plasma.notifications,org.empire.mist.power"
-    check "widgets in order: Arch · I II III · apps · space · tray · keyboard · network · volume$([[ $HAS_BATTERY == 1 ]] && echo ' · battery') · clock · notifications · power" \
+    EXPECTED+=",org.kde.plasma.notifications,org.empire.mist.power"
+    check "widgets in order: Arch · I II III · apps · clock · tray · keyboard · network · volume$([[ $HAS_BATTERY == 1 ]] && echo ' · battery') · notifications · power" \
         test "$WIDGETS" = "$EXPECTED"
     [[ $WIDGETS == "$EXPECTED" ]] || info "found: $WIDGETS"
     if grep -qiE 'systemmonitor|weather|cpu|temperature' <<< "$WIDGETS"; then

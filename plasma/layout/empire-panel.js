@@ -4,8 +4,8 @@
 // containments (and therefore the wallpaper) are left alone.
 //
 // Left → right:
-//   Arch menu · I II III · apps · (space) · tray · keyboard · network · volume
-//   · battery · clock · notifications · power
+//   Arch menu · I II III · apps · [clock, centered on the screen] · tray
+//   · keyboard · network · volume · battery · notifications · power
 
 const THICKNESS = @THICKNESS@;
 const KICKOFF_ICON = @KICKOFF_ICON@;
@@ -89,7 +89,7 @@ if (REPLACE_PANELS) {
 
 const panel = new Panel();
 panel.location = "top";
-panel.height = THICKNESS;   // the panel's thickness: 32px → 24px app icons
+panel.height = THICKNESS;   // the panel's thickness: 26px → 18px app icons
 panel.hiding = "none";
 panel.alignment = "center";
 panel.floating = false;
@@ -101,10 +101,12 @@ try { panel.floatingApplets = false; } catch (e) {}
 add(panel, "org.kde.plasma.kickoff", { icon: KICKOFF_ICON });
 add(panel, "org.empire.mist.ages");
 // Native task manager: original app icons, running/active indicators, badges.
-add(panel, "org.kde.plasma.icontasks", { launchers: LAUNCHERS });
+// fill=false: only as wide as its icons, so the free space goes to the clock.
+add(panel, "org.kde.plasma.icontasks", { launchers: LAUNCHERS, fill: false });
 
-// ── flexible space pushes the rest to the right ──────────────────────────
-add(panel, "org.kde.plasma.panelspacer", { expanding: true });
+// ── middle: the clock takes all the free width and draws the time at the
+//    screen's center, so opening apps never moves it ────────────────────────
+add(panel, "org.empire.mist.clock");
 
 // ── right ───────────────────────────────────────────────────────────────
 const tray = add(panel, "org.kde.plasma.systemtray");
@@ -114,7 +116,6 @@ add(panel, "org.kde.plasma.volume");
 if (WITH_BATTERY) {
     add(panel, "org.kde.plasma.battery");
 }
-add(panel, "org.empire.mist.clock");
 add(panel, "org.kde.plasma.notifications");
 add(panel, "org.empire.mist.power");
 
